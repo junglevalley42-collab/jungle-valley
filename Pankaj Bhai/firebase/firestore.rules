@@ -1,0 +1,171 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Replace this UID with trusted admin UIDs. A browser-editable profile is never an admin credential.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in ['REPLACE_WITH_ADMIN_UID'];
+    }
+    function managerPath(uid) {
+      return /databases/$(database)/documents/managerAccess/$(uid);
+    }
+    function hasPermission(permission) {
+      return isAdmin() || (request.auth != null
+        && exists(managerPath(request.auth.uid))
+        && get(managerPath(request.auth.uid)).data.active == true
+        && get(managerPath(request.auth.uid)).data.permissions[permission] == true);
+    }
+    function isActiveManager() {
+      return request.auth != null
+        && exists(managerPath(request.auth.uid))
+        && get(managerPath(request.auth.uid)).data.active == true;
+    }
+    function shortString(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+    function validEmail(value) {
+      return value is string && value.size() <= 254
+        && value.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    match /managerAccess/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /settings/{settingId} {
+      allow read: if settingId == 'public';
+      allow create: if isAdmin() || hasPermission('settings.manage');
+      allow update: if isAdmin() || hasPermission('settings.manage')
+        || (settingId == 'public' && hasPermission('banners.manage')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banners','updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // `properties` remains readable for records created by the earlier site version.
+    match /properties/{id} {
+      allow read: if resource.data.enabled == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /accommodations/{id} {
+      allow read: if resource.data.enabled == true || hasPermission('accommodations.manage');
+      allow create, update, delete: if hasPermission('accommodations.manage');
+    }
+    match /activities/{id} {
+      allow read: if resource.data.published == true || hasPermission('activities.manage');
+      allow create, update, delete: if hasPermission('activities.manage');
+    }
+    match /gallery/{id} {
+      allow read: if resource.data.enabled == true || hasPermission('gallery.manage');
+      allow create, update, delete: if hasPermission('gallery.manage');
+    }
+    match /heroImages/{id} {
+      allow read: if resource.data.enabled == true || hasPermission('heroImages.manage');
+      allow create, update, delete: if hasPermission('heroImages.manage');
+    }
+    match /banners/{id} {
+      allow read: if hasPermission('banners.manage');
+      allow create, update, delete: if hasPermission('banners.manage');
+    }
+    match /blogs/{id} {
+      allow read: if resource.data.published == true || hasPermission('blogs.manage');
+      allow create, update, delete: if hasPermission('blogs.manage');
+    }
+    match /faqs/{id} {
+      allow read: if resource.data.published == true || hasPermission('faqs.manage');
+      allow create, update, delete: if hasPermission('faqs.manage');
+    }
+    match /bookings/{id} {
+      allow create: if request.resource.data.keys().hasOnly([
+        'name','email','phone','propertyId','accommodationName','checkIn','checkOut','guests','message','sourcePage','status','createdAt','updatedAt'
+      ]) && shortString(request.resource.data.name, 120)
+        && validEmail(request.resource.data.email)
+        && shortString(request.resource.data.phone, 40)
+        && shortString(request.resource.data.propertyId, 150)
+        && shortString(request.resource.data.accommodationName, 160)
+        && request.resource.data.checkIn is string
+        && request.resource.data.checkOut is string
+        && request.resource.data.checkOut > request.resource.data.checkIn
+        && request.resource.data.guests is int
+        && request.resource.data.guests >= 1 && request.resource.data.guests <= 30
+        && shortString(request.resource.data.message, 3000)
+        && request.resource.data.status == 'pending';
+      allow read: if hasPermission('bookings.read') || hasPermission('bookings.update');
+      allow update: if isAdmin() || (hasPermission('bookings.update')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','internalNotes','updatedAt'])
+        && request.resource.data.status in ['pending','contacted','waitlist','cancelled']);
+      allow delete: if isAdmin();
+    }
+    match /enquiries/{id} {
+      allow create: if request.resource.data.keys().hasOnly([
+        'name','email','phone','subject','message','sourcePage','status','notes','createdAt'
+      ]) && shortString(request.resource.data.name, 120)
+        && validEmail(request.resource.data.email)
+        && shortString(request.resource.data.phone, 40)
+        && shortString(request.resource.data.subject, 160)
+        && shortString(request.resource.data.message, 3000)
+        && request.resource.data.status == 'new'
+        && request.resource.data.notes == '';
+      allow read: if hasPermission('enquiries.read') || hasPermission('enquiries.update');
+      allow update: if isAdmin() || (hasPermission('enquiries.update')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','notes','updatedAt'])
+        && request.resource.data.status in ['new','contacted','resolved']);
+      allow delete: if isAdmin() || hasPermission('enquiries.update');
+    }
+    match /reviews/{id} {
+      allow read: if resource.data.status == 'approved' || hasPermission('reviews.manage');
+      allow create: if request.resource.data.keys().hasOnly(['name','rating','message','status','createdAt'])
+        && shortString(request.resource.data.name, 120)
+        && shortString(request.resource.data.message, 1000)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.status == 'pending';
+      allow update, delete: if hasPermission('reviews.manage');
+    }
+    // Keep access to the legacy collection while old published reviews may still exist.
+    match /feedback/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if request.resource.data.status == 'pending' && shortString(request.resource.data.name, 120);
+      allow update, delete: if isAdmin();
+    }
+    match /subscriptions/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email','sourcePage','status','createdAt'])
+        && validEmail(request.resource.data.email)
+        && id.matches('^[a-f0-9]{64}$')
+        && request.resource.data.status == 'active';
+      allow read, update, delete: if isAdmin();
+    }
+    match /unsubscribe_requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email','createdAt','status'])
+        && validEmail(request.resource.data.email)
+        && request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
+    match /analytics/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['eventType','page','pageName','visitorId','sessionId','metadata','createdAt'])
+        && request.resource.data.eventType in ['page_view','navigation_click','button_click','property_view','banner_click','whatsapp_click','gallery_open','booking_submit','enquiry_submit','feedback_submit','subscription_submit','unsubscribe_request']
+        && shortString(request.resource.data.page, 300)
+        && shortString(request.resource.data.pageName, 80)
+        && shortString(request.resource.data.visitorId, 80)
+        && shortString(request.resource.data.sessionId, 80)
+        && request.resource.data.metadata is map
+        && request.resource.data.metadata.keys().hasOnly(['category','target'])
+        && request.resource.data.metadata.size() <= 2;
+      allow read: if hasPermission('analytics.read');
+      allow update, delete: if isAdmin();
+    }
+    match /login_activity/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['uid','email','role','createdAt','result'])
+        && request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.result == 'success'
+        && (isAdmin() || isActiveManager());
+      allow read: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

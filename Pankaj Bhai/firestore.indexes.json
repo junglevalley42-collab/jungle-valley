@@ -1,0 +1,14 @@
+{
+  "indexes": [
+    {"collectionGroup":"properties","queryScope":"COLLECTION","fields":[{"fieldPath":"enabled","order":"ASCENDING"},{"fieldPath":"order","order":"ASCENDING"}]},
+    {"collectionGroup":"gallery","queryScope":"COLLECTION","fields":[{"fieldPath":"enabled","order":"ASCENDING"},{"fieldPath":"order","order":"ASCENDING"}]},
+    {"collectionGroup":"feedback","queryScope":"COLLECTION","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]},
+    {"collectionGroup":"accommodations","queryScope":"COLLECTION","fields":[{"fieldPath":"enabled","order":"ASCENDING"},{"fieldPath":"order","order":"ASCENDING"}]},
+    {"collectionGroup":"activities","queryScope":"COLLECTION","fields":[{"fieldPath":"published","order":"ASCENDING"},{"fieldPath":"order","order":"ASCENDING"}]},
+    {"collectionGroup":"heroImages","queryScope":"COLLECTION","fields":[{"fieldPath":"enabled","order":"ASCENDING"},{"fieldPath":"order","order":"ASCENDING"}]},
+    {"collectionGroup":"blogs","queryScope":"COLLECTION","fields":[{"fieldPath":"published","order":"ASCENDING"},{"fieldPath":"publishedAt","order":"DESCENDING"}]},
+    {"collectionGroup":"faqs","queryScope":"COLLECTION","fields":[{"fieldPath":"published","order":"ASCENDING"},{"fieldPath":"order","order":"ASCENDING"}]},
+    {"collectionGroup":"reviews","queryScope":"COLLECTION","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]}
+  ],
+  "fieldOverrides": []
+}

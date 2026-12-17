@@ -1,0 +1,10 @@
+import { auth, configured } from "./firebase.js";
+import { adminUids } from "../../firebase/firebase-config.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { collection, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { db } from "./firebase.js";
+const form=document.querySelector("#admin-login-form");
+const message=form.querySelector(".form-message");
+if(!configured) message.textContent="Add Firebase project settings before signing in.";
+if(auth) onAuthStateChanged(auth,user=>{if(user)location.href="/pages/admin.html"});
+form.addEventListener("submit",async e=>{e.preventDefault();message.textContent="";try{if(!configured)throw new Error("Firebase is not configured.");const data=new FormData(form);const cred=await signInWithEmailAndPassword(auth,data.get("email"),data.get("password"));let manager=false;if(!adminUids.includes(cred.user.uid)){const access=await getDoc(doc(db,"managerAccess",cred.user.uid));manager=access.exists()&&access.data().active===true}if(!adminUids.includes(cred.user.uid)&&!manager){await signOut(auth);throw new Error("This account is not authorized for dashboard access.")}addDoc(collection(db,"login_activity"),{uid:cred.user.uid,email:cred.user.email,role:manager?"manager":"admin",createdAt:serverTimestamp(),result:"success"}).catch(()=>{});location.href="/pages/admin.html";}catch(err){message.textContent=err.code==="auth/invalid-credential"?"Email or password is incorrect.":err.message;}});

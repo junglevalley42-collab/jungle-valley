@@ -1,0 +1,211 @@
+{
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "README.md"
+    ],
+    "cleanUrls": true,
+    "headers": [
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public,max-age=3600"
+          }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/about.html",
+        "destination": "/pages/about",
+        "type": 301
+      },
+      {
+        "source": "/about",
+        "destination": "/pages/about",
+        "type": 301
+      },
+      {
+        "source": "/activities.html",
+        "destination": "/pages/activities",
+        "type": 301
+      },
+      {
+        "source": "/activities",
+        "destination": "/pages/activities",
+        "type": 301
+      },
+      {
+        "source": "/admin-login.html",
+        "destination": "/pages/admin-login",
+        "type": 301
+      },
+      {
+        "source": "/admin-login",
+        "destination": "/pages/admin-login",
+        "type": 301
+      },
+      {
+        "source": "/admin.html",
+        "destination": "/pages/admin",
+        "type": 301
+      },
+      {
+        "source": "/admin",
+        "destination": "/pages/admin",
+        "type": 301
+      },
+      {
+        "source": "/blog.html",
+        "destination": "/pages/blog",
+        "type": 301
+      },
+      {
+        "source": "/blog",
+        "destination": "/pages/blog",
+        "type": 301
+      },
+      {
+        "source": "/blogs.html",
+        "destination": "/pages/blogs",
+        "type": 301
+      },
+      {
+        "source": "/blogs",
+        "destination": "/pages/blogs",
+        "type": 301
+      },
+      {
+        "source": "/booking.html",
+        "destination": "/pages/booking",
+        "type": 301
+      },
+      {
+        "source": "/booking",
+        "destination": "/pages/booking",
+        "type": 301
+      },
+      {
+        "source": "/contact.html",
+        "destination": "/pages/contact",
+        "type": 301
+      },
+      {
+        "source": "/contact",
+        "destination": "/pages/contact",
+        "type": 301
+      },
+      {
+        "source": "/faq.html",
+        "destination": "/pages/faq",
+        "type": 301
+      },
+      {
+        "source": "/faq",
+        "destination": "/pages/faq",
+        "type": 301
+      },
+      {
+        "source": "/gallery.html",
+        "destination": "/pages/gallery",
+        "type": 301
+      },
+      {
+        "source": "/gallery",
+        "destination": "/pages/gallery",
+        "type": 301
+      },
+      {
+        "source": "/how-to-reach.html",
+        "destination": "/pages/how-to-reach",
+        "type": 301
+      },
+      {
+        "source": "/how-to-reach",
+        "destination": "/pages/how-to-reach",
+        "type": 301
+      },
+      {
+        "source": "/offers.html",
+        "destination": "/pages/offers",
+        "type": 301
+      },
+      {
+        "source": "/offers",
+        "destination": "/pages/offers",
+        "type": 301
+      },
+      {
+        "source": "/privacy-policy.html",
+        "destination": "/pages/privacy-policy",
+        "type": 301
+      },
+      {
+        "source": "/privacy-policy",
+        "destination": "/pages/privacy-policy",
+        "type": 301
+      },
+      {
+        "source": "/properties.html",
+        "destination": "/pages/properties",
+        "type": 301
+      },
+      {
+        "source": "/properties",
+        "destination": "/pages/properties",
+        "type": 301
+      },
+      {
+        "source": "/reviews.html",
+        "destination": "/pages/reviews",
+        "type": 301
+      },
+      {
+        "source": "/reviews",
+        "destination": "/pages/reviews",
+        "type": 301
+      },
+      {
+        "source": "/terms.html",
+        "destination": "/pages/terms",
+        "type": 301
+      },
+      {
+        "source": "/terms",
+        "destination": "/pages/terms",
+        "type": 301
+      },
+      {
+        "source": "/unsubscribe.html",
+        "destination": "/pages/unsubscribe",
+        "type": 301
+      },
+      {
+        "source": "/unsubscribe",
+        "destination": "/pages/unsubscribe",
+        "type": 301
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firebase/firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "firebase/storage.rules"
+  }
+}

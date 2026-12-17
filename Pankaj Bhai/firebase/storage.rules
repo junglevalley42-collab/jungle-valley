@@ -1,0 +1,40 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in ['REPLACE_WITH_ADMIN_UID'];
+    }
+    function managerCan(permission) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/managerAccess/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/managerAccess/$(request.auth.uid)).data.active == true
+        && firestore.get(/databases/(default)/documents/managerAccess/$(request.auth.uid)).data.permissions[permission] == true;
+    }
+    function canUpload(contentType, uploaderUid) {
+      return isAdmin() || (request.auth != null && request.auth.uid == uploaderUid
+        && ((contentType == 'accommodations' && managerCan('accommodations.manage'))
+          || (contentType == 'activities' && managerCan('activities.manage'))
+          || (contentType == 'gallery' && managerCan('gallery.manage'))
+          || (contentType == 'heroImages' && managerCan('heroImages.manage'))
+          || (contentType == 'blogs' && managerCan('blogs.manage'))
+          || (contentType == 'banners' && managerCan('banners.manage'))));
+    }
+    match /site-images/{contentType}/{uid}/{fileName} {
+      allow read: if true;
+      allow create: if canUpload(contentType, uid)
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow update: if canUpload(contentType, uid)
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid
+        && ((contentType == 'accommodations' && managerCan('accommodations.manage'))
+          || (contentType == 'activities' && managerCan('activities.manage'))
+          || (contentType == 'gallery' && managerCan('gallery.manage'))
+          || (contentType == 'heroImages' && managerCan('heroImages.manage'))
+          || (contentType == 'blogs' && managerCan('blogs.manage'))
+          || (contentType == 'banners' && managerCan('banners.manage'))));
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}
