@@ -4,7 +4,7 @@ Multi-page resort website and Firebase-backed management console. The public sit
 
 ## Important project state
 
-The application code is configured for Firebase but this workspace does not contain a real Firebase Web App configuration, an administrator UID, database, Auth users, or Storage bucket. I have not invented these values. Until you configure a project, form submissions and admin operations show a setup/error state and do not pretend they were saved.
+The repository contains the public Firebase Web App configuration; this is not an Admin SDK credential. Auth users, custom claims, Firestore data, and Storage resources live in Firebase and cannot be verified from source. Admin authorization uses a server-assigned Firebase Authentication custom claim; no administrator UID is stored in frontend configuration.
 
 The supplied StoneAgeHuts reference URL was not reachable from the connected web reader during this work. The current design retains Jungle Valley branding and uses the structure requested in your brief; it has not been visually compared with that reference site.
 
@@ -25,7 +25,20 @@ Firebase Storage requires the Firebase **Blaze** plan. Projects on Spark do not 
 
 1. Create or select a Firebase project. Enable **Authentication → Email/Password** and create a Cloud Firestore database.
 2. In Firebase Console, create a Web App and copy its public config into `firebase/firebase-config.js`. Set `apiKey`, `authDomain`, `projectId`, `appId`, and the exact `storageBucket` value shown by Firebase. The web config is public; never put service-account keys or passwords in this file.
-3. Create your first administrator in Firebase Authentication. Copy that user’s UID and replace `REPLACE_WITH_ADMIN_UID` in `firebase/firebase-config.js` (`adminUids`), `firebase/firestore.rules`, and `firebase/storage.rules`.
+3. Use your existing administrator account. Run the claim-assignment script in **Google Cloud Shell**, where the Firebase Admin SDK can use the authenticated identity through Application Default Credentials (ADC). The executing Google identity must have the **Firebase Authentication Admin** role on this project. GitHub Codespaces without ADC cannot authenticate automatically; no service-account key is needed for Cloud Shell.
+
+   ```sh
+   gcloud config set project YOUR_FIREBASE_PROJECT_ID
+   export FIREBASE_ADMIN_PROJECT_ID="$(gcloud config get-value project)"
+   unset GOOGLE_APPLICATION_CREDENTIALS
+   npm ci
+   npm run assign-admin-claim
+   ```
+
+   Replace `YOUR_FIREBASE_PROJECT_ID` with the `projectId` from `firebase/firebase-config.js`, and run these commands from the `Pankaj Bhai` project directory. The script compares `FIREBASE_ADMIN_PROJECT_ID` with that configured project ID before making any Auth API call. Enter your existing account UID, verify the displayed project and account, and type `SET ADMIN` to confirm. The script does not create/delete accounts or change profile/password fields; it only assigns the custom claim while preserving existing claims.
+
+   The script does not run automatically and does not deploy anything. After assignment, sign out and back in so Firebase issues a token containing the new claim.
+
 4. Deploy Firestore Rules and indexes:
 
    ```sh
@@ -42,7 +55,7 @@ Firebase Storage requires the Firebase **Blaze** plan. Projects on Spark do not 
 
    The Storage Rules consult the manager’s Firestore access document. Firebase may ask you to enable the cross-service Rules permission. That lookup uses Firestore quota. Storage public reads are limited by path to the site image folder; only authorized staff can write there.
 
-6. Use the admin login at `/pages/admin-login.html`. Add manager accounts to Firebase Authentication, then use **Manager access** to enter each UID and grant only the required permissions. Managers cannot grant themselves access.
+6. Use the admin login at `/pages/admin-login.html`. Add manager accounts to Firebase Authentication, then use **Manager access** to enter each UID and grant only the required permissions. Managers cannot grant themselves access; their existing `managerAccess/{uid}` records and permission checks remain in use.
 
 ## Run locally
 
@@ -99,7 +112,8 @@ The site uses static Hosting and client Firebase SDKs; it does not require Cloud
 
 ## Security and known limits
 
-- Firestore Rules use a static admin UID allowlist and manager permission documents. Replace the UID placeholder before deploying; the placeholders deny admin writes.
+- Firestore and Storage Rules authorize admins only when the verified ID token has `admin == true`. The Admin SDK assignment script uses Application Default Credentials and verifies the selected project ID; no UID or Admin credential is shipped to the browser. Manager authorization continues to require an active `managerAccess/{uid}` record and the matching permission.
+- Custom claims are included in ID tokens. After changing a claim, sign out and sign back in (or refresh the ID token) before expecting the dashboard and rules to recognize the change.
 - Booking submissions only request availability. They do not check inventory, collect payment, or confirm a stay.
 - Client-side code cannot securely send a verified unsubscribe link without an email delivery backend. The provided unsubscribe page creates a private queue item for staff review.
 - Firebase Authentication user totals are not queryable from a browser Firestore client. The dashboard shows the `users` profile-document count, not the total Auth account count.

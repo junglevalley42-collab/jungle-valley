@@ -4,9 +4,8 @@ export const firebaseConfig = {
   apiKey: "AIzaSyAM4Hd_CQyD8uWOrw5n3qbSklgIHmFF5lg",
   authDomain: "junglevalley-63d5b.firebaseapp.com",
   projectId: "junglevalley-63d5b",
-  storageBucket: "junglevalley-63d5b.appspot.com",
-  appId: "1:123456789012:web:abcdef1234567890"
+  storageBucket: "junglevalley-63d5b.firebasestorage.app",
+  messagingSenderId: "1030505393983",
+  appId: "1:1030505393983:web:3e8c9a36ecdc6e6ddd2d8a",
+  measurementId: "G-FFBTTYTGXQ"
 };
-
-// Keep this list in sync with the UID allowlist in firebase/firestore.rules.
-export const adminUids = ["REPLACE_WITH_ADMIN_UID"];

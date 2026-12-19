@@ -120,6 +120,29 @@ async function track(type, metadata = {}) {
 
   if (!configured || !app) return;
 
+  const getId = (storage, key) => {
+    let id = storage.getItem(key);
+    if (!id) {
+      id = crypto.randomUUID();
+      storage.setItem(key, id);
+    }
+    return id;
+  };
+
+  try {
+    await addDoc(collection(db, "analytics"), {
+      eventType: type,
+      page: location.pathname,
+      pageName: page,
+      visitorId: getId(localStorage, "jv-visitor-id"),
+      sessionId: getId(sessionStorage, "jv-session-id"),
+      metadata,
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.warn("Firestore analytics write failed:", error);
+  }
+
   try {
     if (!analyticsSupportPromise) {
       analyticsSupportPromise = isSupported();
@@ -167,6 +190,7 @@ function initConsent() {
 
     localStorage.setItem("jv-analytics-consent", choice);
     notice.remove();
+    if (choice === "accepted") track("page_view", { category: "navigation" });
   });
 
   document.body.append(notice);
