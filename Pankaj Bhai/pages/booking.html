@@ -1,1 +1,69 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Send a booking enquiry to Jungle Valley Camp & Resort."><title>Booking Enquiry | Jungle Valley</title><link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/reference.css"></head><body data-page="booking"><div id="public-header"></div><main><section class="page-hero"><div class="container"><p class="eyebrow">Start planning</p><h1>Your valley<br><em>escape.</em></h1><p>Send us your dates. Our team will confirm availability before any booking is final.</p></div></section><section class="section container contact-layout"><div><p class="eyebrow">Booking enquiry</p><h2>Tell us what<br>you have <em>in mind.</em></h2><p class="lead">This request is not a confirmed reservation. We’ll check availability and contact you with the next steps.</p></div><form class="booking-form form-card" id="booking-form"><div class="field-row"><label>Full name<input name="name" autocomplete="name" required maxlength="120"></label><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label></div><div class="field-row"><label>Phone number<input name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="40"></label><label>Accommodation<select name="propertyId" id="booking-property" required><option value="">Choose a stay</option></select></label></div><div class="field-row"><label>Check-in<input name="checkIn" type="date" required></label><label>Check-out<input name="checkOut" type="date" required></label></div><label>Number of guests<input name="guests" type="number" min="1" max="30" value="2" required></label><label>Additional message<textarea name="message" rows="4" maxlength="3000"></textarea></label><input type="hidden" name="sourcePage" value="booking"><button class="button button-dark">Send booking enquiry <span>↗</span></button><p class="form-message" aria-live="polite"></p></form></section></main><div id="public-footer"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Send a booking enquiry to Jungle Valley Camp & Resort.">
+  <title>Booking Enquiry | Jungle Valley</title>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/reference.css">
+</head>
+<body data-page="booking">
+  <div id="public-header"></div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Start planning</p>
+        <h1>Your valley<br><em>escape.</em></h1>
+        <p>Send us your dates. Our team will confirm availability before any booking is final.</p>
+      </div>
+    </section>
+    <section class="section container contact-layout">
+      <div>
+        <p class="eyebrow">Booking enquiry</p>
+        <h2>Tell us what<br>you have <em>in mind.</em></h2>
+        <p class="lead">This request is not a confirmed reservation. We’ll check availability and contact you with the next steps.</p>
+      </div>
+      <form class="booking-form form-card" id="booking-form">
+        <div class="field-row">
+          <label>Full name<input name="name" autocomplete="name" required maxlength="120"></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        </div>
+        <div class="field-row">
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="40"></label>
+          <label for="booking-property">Accommodation
+            <select name="propertyId" id="booking-property" required>
+              <option value="">Choose your accommodation</option>
+            </select>
+            <small id="booking-stay-status" class="field-hint" aria-live="polite"></small>
+          </label>
+        </div>
+        <div class="field-row">
+          <label>Check-in<input name="checkIn" type="date" required></label>
+          <label>Check-out<input name="checkOut" type="date" required></label>
+        </div>
+        <div class="field-row">
+          <label>Number of guests<input name="guests" type="number" min="1" max="30" value="2" required></label>
+          <label>Number of rooms
+            <select name="rooms" id="booking-rooms" required>
+              <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
+            </select>
+          </label>
+        </div>
+        <label>Additional message<textarea name="message" rows="4" maxlength="3000"></textarea></label>
+        <label class="whatsapp-consent">
+          <input name="whatsappConsent" type="checkbox" value="true">
+          <span>I agree to receive booking-related updates on WhatsApp. This is optional and does not confirm a reservation.</span>
+        </label>
+        <input type="hidden" name="sourcePage" value="booking">
+        <button class="button button-dark" type="submit">Send booking enquiry <span>↗</span></button>
+        <div class="form-message" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+  <div id="public-footer"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

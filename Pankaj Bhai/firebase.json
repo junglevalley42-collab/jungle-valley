@@ -205,6 +205,9 @@
     "rules": "firebase/firestore.rules",
     "indexes": "firestore.indexes.json"
   },
+  "functions": {
+    "source": "functions"
+  },
   "storage": {
     "rules": "firebase/storage.rules"
   }

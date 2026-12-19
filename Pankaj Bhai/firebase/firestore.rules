@@ -25,6 +25,11 @@ service cloud.firestore {
       return value is string && value.size() <= 254
         && value.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
     }
+    function publishedAccommodationMatches(id, name) {
+      let path = /databases/$(database)/documents/accommodations/$(id);
+      return exists(path) && get(path).data.enabled == true
+        && get(path).data.name == name;
+    }
 
     match /managerAccess/{uid} {
       allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
@@ -75,24 +80,57 @@ service cloud.firestore {
     }
     match /bookings/{id} {
       allow create: if request.resource.data.keys().hasOnly([
-        'name','email','phone','propertyId','accommodationName','checkIn','checkOut','guests','message','sourcePage','status','createdAt','updatedAt'
+        'name','email','phone','propertyId','accommodationName','checkIn','checkOut','guests','rooms','message','sourcePage','whatsappConsent','referenceId','status','createdAt','updatedAt'
       ]) && shortString(request.resource.data.name, 120)
         && validEmail(request.resource.data.email)
         && shortString(request.resource.data.phone, 40)
         && shortString(request.resource.data.propertyId, 150)
+        && request.resource.data.propertyId.matches('^[^/]{1,150}$')
         && shortString(request.resource.data.accommodationName, 160)
+        && publishedAccommodationMatches(request.resource.data.propertyId, request.resource.data.accommodationName)
+        && request.resource.data.referenceId == id
         && request.resource.data.checkIn is string
         && request.resource.data.checkOut is string
         && request.resource.data.checkOut > request.resource.data.checkIn
         && request.resource.data.guests is int
         && request.resource.data.guests >= 1 && request.resource.data.guests <= 30
+        && request.resource.data.rooms is int
+        && request.resource.data.rooms >= 1 && request.resource.data.rooms <= 10
+        && request.resource.data.whatsappConsent is bool
         && shortString(request.resource.data.message, 3000)
+        && shortString(request.resource.data.sourcePage, 80)
         && request.resource.data.status == 'pending';
       allow read: if hasPermission('bookings.read') || hasPermission('bookings.update');
-      allow update: if isAdmin() || (hasPermission('bookings.update')
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','internalNotes','updatedAt'])
-        && request.resource.data.status in ['pending','contacted','waitlist','cancelled']);
+      allow update: if (isAdmin() || hasPermission('bookings.update'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','internalNotes','updatedAt','statusEventId'])
+        && request.resource.data.status in ['pending','contacted','waitlist','confirmed','rejected','cancelled']
+        && ((request.resource.data.status == resource.data.get('status','pending')
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['statusEventId']))
+          || (request.resource.data.statusEventId is string
+            && request.resource.data.statusEventId.matches('^[A-Za-z0-9_-]{1,150}$')
+            && getAfter(/databases/$(database)/documents/bookings/$(id)/statusHistory/$(request.resource.data.statusEventId)).data.status == request.resource.data.status
+            && getAfter(/databases/$(database)/documents/bookings/$(id)/statusHistory/$(request.resource.data.statusEventId)).data.previousStatus == resource.data.get('status','pending')
+            && getAfter(/databases/$(database)/documents/bookings/$(id)/statusHistory/$(request.resource.data.statusEventId)).data.actorUid == request.auth.uid));
       allow delete: if isAdmin();
+
+      match /statusHistory/{historyId} {
+        allow read: if hasPermission('bookings.read') || hasPermission('bookings.update');
+        allow create: if hasPermission('bookings.update')
+          && request.resource.data.keys().hasOnly(['status','previousStatus','actorUid','actorEmail','createdAt'])
+          && request.resource.data.status in ['pending','contacted','waitlist','confirmed','rejected','cancelled']
+          && request.resource.data.previousStatus in ['pending','contacted','waitlist','confirmed','rejected','cancelled']
+          && request.resource.data.actorUid == request.auth.uid
+          && shortString(request.resource.data.actorEmail, 254)
+          && request.resource.data.createdAt == request.time
+          && get(/databases/$(database)/documents/bookings/$(id)).data.get('status','pending') == request.resource.data.previousStatus
+          && getAfter(/databases/$(database)/documents/bookings/$(id)).data.status == request.resource.data.status
+          && getAfter(/databases/$(database)/documents/bookings/$(id)).data.statusEventId == historyId;
+        allow update, delete: if false;
+      }
+    }
+    match /whatsapp_messages/{id} {
+      allow read: if hasPermission('bookings.read') || hasPermission('bookings.update');
+      allow create, update, delete: if false;
     }
     match /enquiries/{id} {
       allow create: if request.resource.data.keys().hasOnly([
